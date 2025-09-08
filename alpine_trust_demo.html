@@ -1,0 +1,142 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>Alpine Trust Bank — Secure Login</title>
+  <style>
+    :root{
+      --bg:#f4f7fb; --card:#ffffff; --accent:#0b5cff; --muted:#6b7280; --glass: rgba(255,255,255,0.6);
+      font-family: Inter, ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial;
+    }
+    *{box-sizing:border-box}
+    body{margin:0;background:linear-gradient(135deg,#eaf3ff 0%,var(--bg) 100%);min-height:100vh;display:flex;align-items:center;justify-content:center;padding:32px}
+    .wrap{width:100%;max-width:980px;display:grid;grid-template-columns:1fr 420px;gap:32px;align-items:stretch}
+    .hero{padding:36px;border-radius:16px;background:linear-gradient(180deg,rgba(11,92,255,0.06),transparent);box-shadow:0 8px 30px rgba(13,27,54,0.06)}
+    .brand{display:flex;gap:12px;align-items:center}
+    .logo{width:56px;height:56px;border-radius:12px;display:flex;align-items:center;justify-content:center;background:var(--card);box-shadow:0 6px 18px rgba(11,92,255,0.08);font-weight:700;color:var(--accent)}
+    h1{margin:10px 0 6px;font-size:20px}
+    p.lead{margin:0;color:var(--muted)}
+    .features{margin-top:20px;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+    .feature{background:var(--card);padding:12px;border-radius:10px;box-shadow:0 4px 16px rgba(11,92,255,0.04)}
+    .card{background:var(--card);padding:28px;border-radius:16px;box-shadow:0 10px 40px rgba(17,24,39,0.06)}
+    form{display:flex;flex-direction:column;gap:12px}
+    label{font-size:13px;color:var(--muted)}
+    input[type="text"],input[type="password"],input[type="email"]{padding:12px 14px;border-radius:10px;border:1px solid #e6e9ef;font-size:15px}
+    .row{display:flex;gap:12px;align-items:center}
+    .btn{padding:12px;border-radius:10px;border:0;background:linear-gradient(90deg,var(--accent),#0067ff);color:white;font-weight:600;cursor:pointer}
+    .ghost{background:transparent;border:1px solid #e6e9ef}
+    .meta{display:flex;justify-content:space-between;align-items:center;font-size:13px;color:var(--muted)}
+    .small{font-size:13px;color:var(--muted)}
+    .hint{font-size:13px;color:#065f46;background:#ecfdf5;padding:10px;border-radius:8px}
+    footer{margin-top:12px;font-size:13px;color:var(--muted)}
+    .sr-only{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0}
+    @media (max-width:900px){.wrap{grid-template-columns:1fr;max-width:540px}}
+  </style>
+</head>
+<body>
+  <main class="wrap" aria-labelledby="login-title">
+    <section class="hero" aria-hidden="false">
+      <div class="brand">
+        <div class="logo" aria-hidden="true">AT</div>
+        <div>
+          <strong>Alpine Trust Bank</strong>
+          <div class="small">Client portal — Secure sessions</div>
+        </div>
+      </div>
+      <h1 id="login-title">Welcome back</h1>
+      <p class="lead">Sign in to access your accounts, review statements, and manage secure transfers.</p>
+      <div class="features" aria-hidden="true">
+        <div class="feature"><strong>Two-Factor Ready</strong><div class="small">Add an extra layer of security.</div></div>
+        <div class="feature"><strong>Encrypted</strong><div class="small">Transport and storage protections.</div></div>
+        <div class="feature"><strong>Enterprise-grade</strong><div class="small">Designed for privacy and compliance.</div></div>
+        <div class="feature"><strong>24/7 Support</strong><div class="small">Reach our helpdesk anytime.</div></div>
+      </div>
+    </section>
+
+    <aside class="card" aria-label="Login form">
+      <form id="loginForm" onsubmit="return handleSubmit(event)">
+        <div>
+          <label for="userid">User ID or email</label>
+          <input id="userid" name="userid" type="text" autocomplete="username" required inputmode="email" aria-required="true" />
+        </div>
+
+        <div>
+          <label for="password">Password</label>
+          <div style="position:relative">
+            <input id="password" name="password" type="password" autocomplete="current-password" required aria-required="true" />
+            <button type="button" id="togglePwd" aria-label="Show password" title="Show password" style="position:absolute;right:6px;top:6px;padding:6px;border-radius:8px;border:0;background:transparent;cursor:pointer">👁️</button>
+          </div>
+        </div>
+
+        <div class="meta">
+          <label style="display:flex;align-items:center;gap:8px"><input type="checkbox" id="remember" name="remember" /> Remember me</label>
+          <a href="#" class="small">Forgot password?</a>
+        </div>
+
+        <div class="row">
+          <button class="btn" type="submit">Sign in</button>
+          <button type="button" class="ghost" onclick="demoMfa()">Use security key</button>
+        </div>
+
+        <div class="hint" role="status" aria-live="polite">This is a fictional demo page for UI/UX — no credentials are stored or transmitted.</div>
+
+        <footer>
+          <div class="small">Need an account? <a href="#">Sign up</a></div>
+          <div class="small">© Alpine Trust Bank — Demo</div>
+        </footer>
+      </form>
+    </aside>
+  </main>
+
+  <script>
+    // SECURITY NOTE (comment only):
+    // - This demo does NOT send credentials anywhere. In real implementations: use HTTPS, implement server-side rate limiting,
+    //   store only password hashes (argon2/bcrypt/scrypt), use proper CSRF protections, and never echo raw credentials into pages.
+    // - Avoid client-side-only authentication; validate on server and use secure cookies with SameSite and HttpOnly flags.
+
+    const toggle = document.getElementById('togglePwd');
+    const pwd = document.getElementById('password');
+    toggle.addEventListener('click', ()=>{
+      const is = pwd.type === 'password';
+      pwd.type = is ? 'text' : 'password';
+      toggle.setAttribute('aria-label', is? 'Hide password' : 'Show password');
+      toggle.textContent = is? '🙈' : '👁️';
+    });
+
+    function demoMfa(){
+      alert('Demo: security key flow (not implemented in this mockup).');
+    }
+
+    function handleSubmit(e){
+      e.preventDefault();
+      const uid = document.getElementById('userid').value.trim();
+      const pass = document.getElementById('password').value;
+      if(!uid || !pass){
+        alert('Please fill both fields.');
+        return false;
+      }
+      // Successful mock — DO NOT LOG OR TRANSMIT REAL CREDENTIALS
+      showSuccess();
+      return false;
+    }
+
+    function showSuccess(){
+      // friendly in-page modal
+      const modal = document.createElement('div');
+      modal.style.position='fixed';modal.style.left=0;modal.style.top=0;modal.style.right=0;modal.style.bottom=0;
+      modal.style.display='flex';modal.style.alignItems='center';modal.style.justifyContent='center';
+      modal.style.background='rgba(2,6,23,0.5)';
+      modal.innerHTML = `
+        <div style="background:white;padding:22px;border-radius:12px;max-width:420px;text-align:center;box-shadow:0 10px 30px rgba(2,6,23,0.2)">
+          <h2 style="margin:0 0 8px">Signed in (demo)</h2>
+          <p style="margin:0 0 14px;color:#374151">This is a simulated session for a fictional bank. No data was transmitted.</p>
+          <button style="padding:10px 14px;border-radius:10px;border:0;background:linear-gradient(90deg,var(--accent),#0067ff);color:white">Continue</button>
+        </div>
+      `;
+      modal.querySelector('button').addEventListener('click',()=>modal.remove());
+      document.body.appendChild(modal);
+    }
+  </script>
+</body>
+</html>
